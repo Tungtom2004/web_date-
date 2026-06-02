@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Gentle Invitation — Tùng Tôm & Hòa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       DESIGN TOKENS
+    ============================================ */
+    :root {
+      --gold:        #c9a55a;
+      --gold-bright: #e8cb86;
+      --gold-dim:    rgba(201,165,90,0.32);
+      --gold-glow:   rgba(201,165,90,0.12);
+      --obsidian:    #0d0a07;
+      --dark-page:   #1c110a;
+      --dark-page2:  #251508;
+      --cream:       #faf7ef;
+      --cream-deep:  #f0ead8;
+      --ink:         #1c120a;
+      --ink-soft:    #4a3325;
+      --ink-muted:   #7a6352;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(ellipse 60% 80% at 25% 50%, rgba(44,22,8,0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 75% 50%, rgba(40,20,6,0.45) 0%, transparent 70%);
+      overflow: hidden;
+    }
+
+    /* Grain overlay on body */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+      opacity: 0.5;
+      z-index: 999;
+    }
+
+    /* ============================================
+       BOOK FRAME
+    ============================================ */
+    .book-container {
+      width: 460px;
+      height: 650px;
+      position: relative;
+      transform: translateX(50%);
+    }
+
+    .book {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 2200px;
+    }
+
+    .page {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0; left: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.5s cubic-bezier(0.25, 0.0, 0.1, 1.0);
+    }
+
+    #p1 { z-index: 3; }
+    #p2 { z-index: 2; }
+    #p3 { z-index: 1; }
+
+    .page.flipped { transform: rotateY(-180deg); }
+
+    /* ============================================
+       PAGE SURFACES
+    ============================================ */
+    .front, .back {
+      position: absolute;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      background-color: var(--cream);
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Paper grain on interior pages */
+    .front::after, .back::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .front {
+      padding: 38px 30px 30px;
+      border-radius: 0 8px 8px 0;
+      border: 1px solid rgba(201,165,90,0.18);
+      border-left: none;
+      box-shadow:
+        inset 14px 0 28px rgba(0,0,0,0.06),
+        8px 0 50px rgba(0,0,0,0.65),
+        2px 0 10px rgba(0,0,0,0.4);
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      padding: 38px 30px 30px;
+      border-radius: 8px 0 0 8px;
+      border: 1px solid rgba(201,165,90,0.18);
+      border-right: none;
+      box-shadow:
+        inset -14px 0 28px rgba(0,0,0,0.06),
+        -8px 0 50px rgba(0,0,0,0.65);
+    }
+
+    /* ============================================
+       DARK COVER PAGES (cover + prelude + final)
+    ============================================ */
+    .is-dark {
+      background: linear-gradient(155deg, var(--dark-page) 0%, var(--dark-page2) 55%, #120c05 100%) !important;
+      border-color: rgba(201,165,90,0.45) !important;
+      justify-content: center;
+    }
+
+    /* Double inset border on dark pages */
+    .is-dark .inner-border {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(201,165,90,0.18);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Corner flourish */
+    .corner {
+      position: absolute;
+      width: 22px; height: 22px;
+      border-color: rgba(201,165,90,0.5);
+      border-style: solid;
+    }
+    .corner-tl { top:16px; left:16px;  border-width:1.5px 0 0 1.5px; }
+    .corner-tr { top:16px; right:16px; border-width:1.5px 1.5px 0 0; }
+    .corner-bl { bottom:16px; left:16px;  border-width:0 0 1.5px 1.5px; }
+    .corner-br { bottom:16px; right:16px; border-width:0 1.5px 1.5px 0; }
+
+    /* Piano key strip */
+    .piano-strip {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 7px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(201,165,90,0.28) 0px, rgba(201,165,90,0.28) 8px,
+        transparent 8px, transparent 13px
+      );
+    }
+
+    /* ============================================
+       TYPOGRAPHY
+    ============================================ */
+    /* --- Cover --- */
+    .cover-salutation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(201,165,90,0.65);
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+    }
+
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.1rem;
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0.05em;
+      /* Gold shimmer */
+      background: linear-gradient(90deg, #a87c36, #e8cb86, #c9a55a, #f2d98a, #c9a55a, #a87c36);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: goldShimmer 5s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 300% center; }
+    }
+
+    .cover-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(201,165,90,0.55);
+      letter-spacing: 0.06em;
+      margin-bottom: 28px;
+    }
+
+    /* --- Section headings (interior) --- */
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+
+    .address {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .description {
+      font-family: 'EB Garamond', serif;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      padding: 0 4px;
+      flex: 1;
+    }
+
+    /* --- Dark page text --- */
+    .dark-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(201,165,90,0.65);
+      margin-bottom: 12px;
+    }
+
+    .dark-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 1.85rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .dark-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(240,232,218,0.7);
+      line-height: 1.75;
+      max-width: 340px;
+      text-align: center;
+    }
+
+    .dark-signature {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: rgba(201,165,90,0.75);
+      margin-top: 28px;
+    }
+
+    .closing-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.97rem;
+      color: rgba(201,165,90,0.7);
+      line-height: 1.75;
+      max-width: 320px;
+    }
+
+    /* ============================================
+       GOLD DIVIDER COMPONENT
+    ============================================ */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 190px;
+      margin: 16px auto;
+      flex-shrink: 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+    }
+    /* Light version (for cream pages) */
+    .divider.light::before { background: linear-gradient(to right, transparent, var(--gold-dim)); }
+    .divider.light::after  { background: linear-gradient(to left,  transparent, var(--gold-dim)); }
+    .divider.light span    { color: var(--gold-dim); font-size: 0.55rem; }
+    /* Dark version */
+    .divider.dark::before  { background: linear-gradient(to right, transparent, rgba(201,165,90,0.55)); }
+    .divider.dark::after   { background: linear-gradient(to left,  transparent, rgba(201,165,90,0.55)); }
+    .divider.dark span     { color: rgba(201,165,90,0.55); font-size: 0.55rem; }
+
+    /* ============================================
+       BUTTONS
+    ============================================ */
+    .btn-cover {
+      padding: 11px 30px;
+      border: 1px solid rgba(201,165,90,0.55);
+      background: transparent;
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 1px;
+      transition: background 0.4s, box-shadow 0.4s, color 0.3s;
+    }
+    .btn-cover:hover {
+      background: rgba(201,165,90,0.1);
+      box-shadow: 0 0 22px rgba(201,165,90,0.15);
+    }
+
+    .btn-next {
+      margin-top: auto;
+      padding: 9px 22px;
+      border: 1px solid rgba(30,18,10,0.3);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 1px;
+      transition: all 0.35s ease;
+      align-self: flex-end;
+      flex-shrink: 0;
+    }
+    .btn-next:hover {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    .btn-restart {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(201,165,90,0.3);
+      color: rgba(201,165,90,0.45);
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 5px 10px;
+      margin-top: 22px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .btn-restart:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ============================================
+       PAGE NUMBER
+    ============================================ */
+    .page-num {
+      position: absolute;
+      bottom: 16px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      opacity: 0.65;
+    }
+    .front .page-num { right: 20px; }
+    .back  .page-num { left:  20px; }
+
+    /* ============================================
+       GALLERY COMPONENT
+       ▼ Swap image file names in the HTML below ▼
+    ============================================ */
+    .gallery {
+      width: 100%;
+      border: 1px solid var(--gold-dim);
+      background: var(--cream-deep);
+      margin: 6px 0 8px;
+      flex-shrink: 0;
+    }
+
+    .gallery-main {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      overflow: hidden;
+      background: var(--cream-deep);
+    }
+
+    .gallery-slide {
+      position: absolute; inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-color: #e4dbc8;
+      opacity: 0;
+      transition: opacity 0.75s ease;
+    }
+
+    /* Placeholder gradient shown when no image loads */
+    .gallery-slide:nth-child(1) { background-image: linear-gradient(135deg, #e4dbc8, #d5c9b0); }
+    .gallery-slide:nth-child(2) { background-image: linear-gradient(135deg, #ddd3bc, #cec2a5); }
+    .gallery-slide:nth-child(3) { background-image: linear-gradient(135deg, #e0d5bf, #d0c4a8); }
+    .gallery-slide:nth-child(4) { background-image: linear-gradient(135deg, #dcd2bc, #ccc0a2); }
+
+    .gallery-slide.active { opacity: 1; }
+
+    .gallery-badge {
+      position: absolute;
+      top: 8px; right: 9px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.88);
+      background: rgba(0,0,0,0.38);
+      padding: 2px 8px;
+      pointer-events: none;
+    }
+
+    /* Caption overlay at bottom of main image */
+    .gallery-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 14px 10px 6px;
+      background: linear-gradient(transparent, rgba(20,12,4,0.45));
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.82);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.75s ease;
+    }
+    .gallery-slide.active ~ .gallery-caption { opacity: 1; }
+
+    /* Thumbnail strip */
+    .gallery-thumbs {
+      display: flex;
+      height: 52px;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(201,165,90,0.1);
+    }
+
+    .gallery-thumb {
+      flex: 1;
+      background-size: cover;
+      background-position: center;
+      background-color: #d5c9b0;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      opacity: 0.55;
+      transition: opacity 0.3s, border-color 0.3s;
+    }
+    .gallery-thumb.active {
+      border-color: var(--gold);
+      opacity: 1;
+    }
+    .gallery-thumb:hover:not(.active) { opacity: 0.82; }
+
+    /* ============================================
+       TIME STAMP ON INTERIOR PAGES
+    ============================================ */
+    .time-stamp {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="book-container">
+  <div id="book" class="book">
+
+    <!-- ════════════════════════════════════════
+         PAGE 1  |  FRONT: Cover  /  BACK: Prelude
+    ════════════════════════════════════════ -->
+    <div class="page" id="p1">
+
+      <!-- COVER -->
+      <div class="front is-dark">
+        <div class="inner-border"></div>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <h1 class="cover-title">A Gentle<br>Afternoon</h1>
+
+        <div class="divider dark"><span>✦</span></div>
+
+        <p class="cover-sub">An invitation to our very first outing.</p>
+
+        <button class="btn-cover" onclick="nextPage()">Open the Pages</button>
+        <div class="piano-strip"></div>
+      </div>
+
+      <!-- PRELUDE -->
+      <div class="back is-dark">
+        <div class="inner-border"></div>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <p class="dark-eyebrow">A Prelude</p>
+        <div class="divider dark"><span>✦</span></div>
+        <p class="dark-body">I put together a little itinerary for us. No pressure at all — just a simple, relaxing day to enjoy each other's company. I hope you'll like it.</p>
+        <p class="dark-signature">— From Tùng Tôm</p>
+        <div class="piano-strip"></div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════
+         PAGE 2  |  FRONT: Study Date  /  BACK: Dinner
+    ════════════════════════════════════════ -->
+    <div class="page" id="p2">
+
+      <!-- STUDY DATE -->
+      <div class="front">
+        <span class="page-num">I</span>
+        <div class="time-stamp">03:00 PM — 05:00 PM</div>
+        <p class="section-label">Stop One</p>
+        <h3 class="section-title">A Quiet Study Date</h3>
+        <p class="address">
+          <svg width="8" height="11" viewBox="0 0 8 11" fill="none"><path d="M4 0C1.79 0 0 1.79 0 4c0 3 4 7 4 7s4-4 4-7c0-2.21-1.79-4-4-4zm0 5.5C3.17 5.5 2.5 4.83 2.5 4S3.17 2.5 4 2.5 5.5 3.17 5.5 4 4.83 5.5 4 5.5z" fill="#c9a55a" opacity="0.75"/></svg>
+          34 Ng. 31 P. Hoàng Cầu, Đống Đa
+        </p>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  GALLERY 1 — STUDY DATE          ║
+             ║  Replace file names below with   ║
+             ║  your 4 cafe/study photos        ║
+             ╚══════════════════════════════════╝ -->
+        <div class="gallery" data-gallery="cafe">
+          <div class="gallery-main">
+            <div class="gallery-slide active"   style="background-image:url('cafe_1.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('cafe_2.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('cafe_3.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('cafe_4.png')"></div>
+            <div class="gallery-badge">1 / 4</div>
+            <div class="gallery-caption">A quiet nook for books and focus</div>
+          </div>
+          <div class="gallery-thumbs">
+            <div class="gallery-thumb active" style="background-image:url('cafe_1.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('cafe_2.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('cafe_3.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('cafe_4.png')"></div>
+          </div>
+        </div>
+        <!-- END GALLERY 1 -->
+
+        <p class="description">A cozy, peaceful space for us to study or work side-by-side. Bring your laptop or anything you're working on.</p>
+        <div class="divider light" style="width:120px; margin:10px auto 0;"><span>·</span></div>
+        <button class="btn-next" onclick="nextPage()">Continue ›</button>
+      </div>
+
+      <!-- DINNER -->
+      <div class="back">
+        <span class="page-num">II</span>
+        <div class="time-stamp">06:00 PM — 07:00 PM</div>
+        <p class="section-label">Stop Two</p>
+        <h3 class="section-title">Casual Dinner</h3>
+        <p class="address">
+          <svg width="8" height="11" viewBox="0 0 8 11" fill="none"><path d="M4 0C1.79 0 0 1.79 0 4c0 3 4 7 4 7s4-4 4-7c0-2.21-1.79-4-4-4zm0 5.5C3.17 5.5 2.5 4.83 2.5 4S3.17 2.5 4 2.5 5.5 3.17 5.5 4 4.83 5.5 4 5.5z" fill="#c9a55a" opacity="0.75"/></svg>
+          Ốc Bà Điền, 1/390 Nguyễn Văn Cừ
+        </p>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  GALLERY 2 — DINNER              ║
+             ║  Replace file names below with   ║
+             ║  your 4 dinner / restaurant      ║
+             ║  photos                          ║
+             ╚══════════════════════════════════╝ -->
+        <div class="gallery" data-gallery="dinner">
+          <div class="gallery-main">
+            <div class="gallery-slide active"   style="background-image:url('dinner_1.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dinner_2.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dinner_3.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dinner_4.png')"></div>
+            <div class="gallery-badge">1 / 4</div>
+            <div class="gallery-caption">Comfort food & easy conversations</div>
+          </div>
+          <div class="gallery-thumbs">
+            <div class="gallery-thumb active" style="background-image:url('dinner_1.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dinner_2.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dinner_3.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dinner_4.png')"></div>
+          </div>
+        </div>
+        <!-- END GALLERY 2 -->
+
+        <p class="description">Let's head to Long Biên for warm, delicious comfort food and a completely relaxed chat after all that studying.</p>
+        <div class="divider light" style="width:120px; margin:10px auto 0;"><span>·</span></div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════
+         PAGE 3  |  FRONT: Dessert  /  BACK: Final
+    ════════════════════════════════════════ -->
+    <div class="page" id="p3">
+
+      <!-- DESSERT -->
+      <div class="front">
+        <span class="page-num">III</span>
+        <div class="time-stamp">08:00 PM — 09:00 PM</div>
+        <p class="section-label">Stop Three</p>
+        <h3 class="section-title">Sweet Dessert</h3>
+        <p class="address">
+          <svg width="8" height="11" viewBox="0 0 8 11" fill="none"><path d="M4 0C1.79 0 0 1.79 0 4c0 3 4 7 4 7s4-4 4-7c0-2.21-1.79-4-4-4zm0 5.5C3.17 5.5 2.5 4.83 2.5 4S3.17 2.5 4 2.5 5.5 3.17 5.5 4 4.83 5.5 4 5.5z" fill="#c9a55a" opacity="0.75"/></svg>
+          107 P. Hồng Tiến, Lâm Du, Bồ Đề
+        </p>
+
+        <!-- ╔══════════════════════════════════╗
+             ║  GALLERY 3 — DESSERT             ║
+             ║  Replace file names below with   ║
+             ║  your 4 chè / dessert photos     ║
+             ╚══════════════════════════════════╝ -->
+        <div class="gallery" data-gallery="dessert">
+          <div class="gallery-main">
+            <div class="gallery-slide active"   style="background-image:url('dessert_1.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dessert_2.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dessert_3.png')"></div>
+            <div class="gallery-slide"           style="background-image:url('dessert_4.png')"></div>
+            <div class="gallery-badge">1 / 4</div>
+            <div class="gallery-caption">A sweet ending to the evening</div>
+          </div>
+          <div class="gallery-thumbs">
+            <div class="gallery-thumb active" style="background-image:url('dessert_1.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dessert_2.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dessert_3.png')"></div>
+            <div class="gallery-thumb"        style="background-image:url('dessert_4.png')"></div>
+          </div>
+        </div>
+        <!-- END GALLERY 3 -->
+
+        <p class="description">Rounding off our evening with a refreshing bowl of traditional sweet soup — a gentle, breezy way to wind down together.</p>
+        <div class="divider light" style="width:120px; margin:10px auto 0;"><span>·</span></div>
+        <button class="btn-next" onclick="nextPage()">Final Note ›</button>
+      </div>
+
+      <!-- FINAL / CLOSING -->
+      <div class="back is-dark">
+        <div class="inner-border"></div>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <p class="dark-eyebrow">09:15 PM · Homeward Bound</p>
+
+        <div class="divider dark"><span>✦</span></div>
+
+        <p class="dark-body" style="color:rgba(240,232,218,0.62)">I will make sure to escort you safely back home after our day together.</p>
+
+        <div class="divider dark" style="margin:18px auto;"><span>✦</span></div>
+
+        <p class="closing-quote">"Like a soft piano melody, I hope this afternoon brings a beautiful, comfortable rhythm to us."</p>
+
+        <button class="btn-restart" onclick="goFirstPage()">Replay the Melody</button>
+        <div class="piano-strip"></div>
+      </div>
+
+    </div>
+    <!-- END PAGE 3 -->
+
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     BOOK NAVIGATION
+  ============================================================ */
+  let currentLoc = 1;
+  const maxLocation = 4;
+
+  const p1 = document.getElementById("p1");
+  const p2 = document.getElementById("p2");
+  const p3 = document.getElementById("p3");
+
+  function nextPage() {
+    if (currentLoc >= maxLocation) return;
+    switch (currentLoc) {
+      case 1: p1.classList.add("flipped"); p1.style.zIndex = 1; break;
+      case 2: p2.classList.add("flipped"); p2.style.zIndex = 2; break;
+      case 3: p3.classList.add("flipped"); p3.style.zIndex = 3; break;
+    }
+    currentLoc++;
+  }
+
+  function goFirstPage() {
+    p1.classList.remove("flipped"); p1.style.zIndex = 3;
+    p2.classList.remove("flipped"); p2.style.zIndex = 2;
+    p3.classList.remove("flipped"); p3.style.zIndex = 1;
+    currentLoc = 1;
+    // Reset all galleries to first slide
+    document.querySelectorAll('.gallery').forEach(g => switchSlide(g, 0));
+  }
+
+  /* ============================================================
+     GALLERY ENGINE
+     Each .gallery has:
+       .gallery-slide × 4 — the full images
+       .gallery-thumb × 4 — the thumbnail strip
+       .gallery-badge     — counter text "1 / 4"
+  ============================================================ */
+  function switchSlide(gallery, index) {
+    const slides = gallery.querySelectorAll('.gallery-slide');
+    const thumbs  = gallery.querySelectorAll('.gallery-thumb');
+    const badge   = gallery.querySelector('.gallery-badge');
+
+    slides.forEach((s, i) => s.classList.toggle('active', i === index));
+    thumbs.forEach((t, i) => t.classList.toggle('active', i === index));
+    if (badge) badge.textContent = `${index + 1} / ${slides.length}`;
+  }
+
+  function initGalleries() {
+    document.querySelectorAll('.gallery').forEach(gallery => {
+      const thumbs = gallery.querySelectorAll('.gallery-thumb');
+      thumbs.forEach((thumb, i) => {
+        thumb.addEventListener('click', () => switchSlide(gallery, i));
+      });
+    });
+  }
+
+  initGalleries();
+</script>
+</body>
+</html>

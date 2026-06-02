@@ -1,0 +1,268 @@
+/* Base Styling & Theme Setup */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Tìm và thay thế đoạn code cũ của body và .book-container bằng đoạn này: */
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #dcd7c9; /* Soft antique background */
+    overflow: hidden;
+    background-image: linear-gradient(rgba(197, 160, 89, 0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(197, 160, 89, 0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Container của cuốn sách đã được dịch chuyển sang phải một chút 
+   để khi lật trang ra hai bên, cuốn sách sẽ nằm chính giữa màn hình */
+.book-container {
+    width: 480px;
+    height: 680px;
+    position: relative;
+    transform: translateX(50%); /* Dịch chuyển trọng tâm để sách mở ra đều 2 bên */
+    transition: transform 0.5s ease;
+}
+
+.book {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 1500px;
+}
+
+/* Page Structures */
+.page {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+    z-index: 5;
+}
+
+/* Front & Back Sheet Design */
+.front, .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-color: #fdfcf0; /* Warm Ivory Paper tone */
+    padding: 45px 35px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-radius: 0 12px 12px 0;
+    box-shadow: inset 15px 0 30px rgba(0,0,0,0.03), 5px 5px 20px rgba(74, 44, 42, 0.1);
+    border: 1px solid #e2dac5;
+}
+
+.back {
+    transform: rotateY(180deg);
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset -15px 0 30px rgba(0,0,0,0.03), -5px 5px 20px rgba(74, 44, 42, 0.1);
+}
+
+.page.flipped {
+    transform: rotateY(-180deg);
+}
+
+/* Managing Layering Stack */
+#p1 { z-index: 3; }
+#p2 { z-index: 2; }
+#p3 { z-index: 1; }
+
+/* Font styling */
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    color: #4a2c2a; /* Mahogany */
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #4a2c2a;
+    margin-bottom: 25px;
+}
+
+h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: #4a2c2a;
+    margin-bottom: 5px;
+}
+
+p {
+    font-family: 'Lora', serif;
+    color: #5c5246;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Classical/Vintage Accent Accoutrements */
+.vintage-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #c5a059, transparent);
+    width: 150px;
+    margin: 20px auto;
+}
+
+.cover {
+    background-color: #faf6eb;
+    border: 2px solid #4a2c2a;
+    justify-content: center;
+}
+
+.cover-salutation {
+    font-style: italic;
+    color: #c5a059;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+}
+
+.cover-sub {
+    font-style: italic;
+    margin-top: 10px;
+}
+
+.signature {
+    margin-top: 40px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #c5a059;
+    font-size: 1.1rem;
+}
+
+.time-stamp {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: #c5a059;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.address {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.description {
+    font-size: 0.9rem;
+    margin-top: 15px;
+    padding: 0 10px;
+}
+
+/* Elegant Image Frame Container */
+.photo-frame {
+    width: 100%;
+    height: 220px;
+    background-color: #f5eedc;
+    border: 1px dashed #c5a059;
+    padding: 8px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.photo-frame img {
+    width: 100%;
+    height: calc(100% - 20px);
+    object-fit: cover;
+    border-radius: 2px;
+    opacity: 0.9;
+    /* Keeps image clean but flags placeholder visually */
+    background: #e9e2cf; 
+}
+
+.photo-caption {
+    font-size: 0.7rem;
+    font-style: italic;
+    color: #8c7e6d;
+    margin-top: 5px;
+}
+
+/* Classical Button Styling */
+.btn-classical {
+    margin-top: auto;
+    padding: 10px 22px;
+    border: 1px solid #4a2c2a;
+    background: transparent;
+    color: #4a2c2a;
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.btn-classical:hover {
+    background-color: #4a2c2a;
+    color: #fdfcf0;
+}
+
+.cover-back {
+    background-color: #faf6eb;
+    border: 2px solid #4a2c2a;
+    justify-content: center;
+}
+
+.closing-quote {
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #c5a059;
+    line-height: 1.7;
+}
+
+.btn-restart {
+    background: transparent;
+    border: none;
+    color: #8c7e6d;
+    font-family: 'Lora', serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 35px;
+}
+
+.page-number {
+    position: absolute;
+    bottom: 20px;
+    font-size: 0.75rem;
+    font-family: 'Playfair Display', serif;
+    color: #c5a059;
+}
+.front .page-number { right: 25px; }
+.back .page-number { left: 25px; }
+
+/* Micro Piano Line Accent Trick */
+.piano-keys-soft {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background-image: linear-gradient(90deg, #4a2c2a 70%, transparent 70%);
+    background-size: 12px 100%;
+    opacity: 0.15;
+}
